@@ -17,6 +17,12 @@ export const CAST = {
   rudy: { file: 'Meshy_AI_Jolly_Little_Reindeer_20261222_animate_compressed.glb', lift: 1.1, height: 1.75, outline: .8 },
   starry: { file: 'Meshy_AI_Starry_Stripe_Monster_20261222_animate_compressed.glb', lift: 1.15, height: 8.6, outline: 1.5 },
   dragon: { file: 'Meshy_AI_Embercrest_Dragon_20261222_animate_compressed.glb', lift: 1.3, height: 9.4, outline: 1.5 },
+  // guests on the space station (station/)
+  harry: { file: 'Meshy_AI_floor1_happy_elf_3d_20261222_animate_compressed.glb', lift: 1.35, height: 1.4, outline: .8 },
+  prime: { file: 'Meshy_AI_Mecha_Prime_20261222_animate_compressed.glb', lift: 1.5, height: 3.3, outline: 1 },
+  convoy: { file: 'Meshy_AI_Cyber_Convoy_20261222_animate_compressed.glb', lift: 1.5, height: 3.3, outline: 1 },
+  robo: { file: 'Meshy_AI_RoboFriend_20261222_animate_compressed.glb', lift: 1.35, height: 1.5, outline: .8 },
+  boogie: { file: 'Meshy_AI_Robot_Dance_20261222_animate_compressed.glb', lift: 1.35, height: 1.6, outline: .8 },
   xeno: { file: 'Meshy_AI_Shadow_Xenomorph_20261222_animate_compressed.glb', lift: 1.55, height: 9, outline: 1.5 },
 };
 export const ELVES = ['pouch', 'beets', 'mei'];
@@ -59,6 +65,12 @@ export async function loadElves() {
   for (const k of ELVES) { s('julio', k, ['idle', 'talk', 'shrug', 'jump']); s('becky', k, ['cheer', 'wave', 'talk2']); s('starry', k, ['dizzy', 'push', 'stomp', 'slash']); }
   s('mei', 'pouch', ['listen']); s('beets', 'julio', ['pep']); s('beets', 'mei', ['nod']); s('beets', 'pouch', ['nod']);
   for (const j of jobs) { share(...j); await rest(); }
+}
+
+// Harry and the robots only ship with walk and run, so everybody lends them a few moves.
+export async function loadGuests(onProgress) {
+  const l = makeLoader(), G = ['harry', 'prime', 'convoy', 'robo', 'boogie']; let k = 0; await Promise.all(G.map(async n => { models[n] = prepare(n, await l.loadAsync(ROOT + CAST[n].file)); onProgress?.(++k / G.length); }));
+  for (const n of G) { share('julio', n, ['idle', 'talk', 'shrug']); share('becky', n, ['cheer', 'talk2']); share('beets', n, ['hello', 'pep', 'nod']); share('starry', n, ['dizzy']); await new Promise(r => setTimeout(r, 0)); }
 }
 
 function prepare(name, gltf) {

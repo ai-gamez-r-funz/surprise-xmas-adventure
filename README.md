@@ -53,7 +53,11 @@ Developer URLs: `?day=7` starts on a given day, `?day=9&ruins=7,28` starts with 
 
 ## Bonus: Silent Bite (proof of concept)
 
-[`station/`](station/) is a second game built from the same cast and engine: a comedy survival-horror whodunnit. The Queen has invited everyone to her space station for Christmas dinner, the lights go out, and somebody takes the pudding. Search seven rooms for clues, work out which elf did it, and ring the dinner gong to accuse them. The Queen is stalking the corridors, but only because you have not finished your sprouts. The thief and the clue locations change every time.
+[`station/`](station/) is a second game built from the same cast and engine: a comedy survival-horror whodunnit. The Queen has invited everyone to her space station for Christmas dinner, the lights go out, and somebody takes the pudding. Search seven rooms for clues, work out which of the five elves did it, and ring the dinner gong to accuse them. The Queen is stalking the corridors, but only because you have not finished your sprouts. The thief and the clue locations change every time.
+
+- **Easy case:** three clues, which together always name one elf.
+- **Hard case:** one clue is ruined, so question the four robot guests as well. One of them politely ate a sprout, keeps hiccuping, and gets its testimony backwards.
+- In both, run to a robot when the Queen is chasing you and it will stall her with small talk, once each.
 
 Play it at `station/` on the same site. Move with WASD, sprint with Shift, search/talk/hide with E, pull a cracker with J, open the case file with Q. Gamepad and touch use the same scheme as the main game.
 

@@ -18,3 +18,7 @@ html,body{background:#0a0718}
 #doors{position:fixed;inset:0;pointer-events:none;overflow:hidden}#doors b{position:absolute;left:0;top:0;white-space:nowrap;font:400 calc(var(--u)*2.2) Lucky;color:var(--gold);paint-order:stroke fill;-webkit-text-stroke:calc(var(--u)*.6) var(--ink)}
 #note small{display:block;margin-top:calc(var(--u)*1.8)}body.cut #case,body.cut #room,body.cut #crk,body.cut #tracker,body.cut #me{visibility:hidden}
 @media (orientation:portrait){#room{top:calc(var(--u)*15)}body[data-device=touch] #tracker{left:20px;transform:none;bottom:110px}}
+#title .menu i{font-style:normal;font-size:.7em;opacity:.85}#case li.bot::before{content:'🤖 '}
+.wit{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.4) calc(var(--u)*2.4);font-size:.8em;margin-top:calc(var(--u)*.5);color:#4a3a8c}
+.sus{gap:calc(var(--u)*1)}.sus canvas{height:calc(var(--u)*24)!important}#results .sus canvas{height:calc(var(--u)*22)!important}#results .in{max-width:96vw}
+@media (orientation:portrait){.sus{gap:1vw}.sus button{padding:1vw}.sus canvas,#results .sus canvas{height:25vw!important}.sus button b{font-size:3vw}}
