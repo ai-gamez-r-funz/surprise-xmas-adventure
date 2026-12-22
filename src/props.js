@@ -23,7 +23,7 @@ export function K(g, n, x = 0, y = 0, z = 0, ry = 0, s = 1, o = {}) {
   for (let i = 0; i < p.col.length / 3; i++) {
     _k.setRGB(p.col[i * 3], p.col[i * 3 + 1], p.col[i * 3 + 2]); _k.getHSL(_h, THREE.SRGBColorSpace); const { h, s: S, l: L } = _h; let lay = 0, gl = 0;
     if (S > .3 && h > .36 && h < .5) { if (o.roof !== undefined) { _t.set(o.roof); _k.copy(_t).multiplyScalar(lerp(.7, 1.12, L)); } else { _k.setHSL(h - .015, Math.min(1, S * 1.35), L * .95, THREE.SRGBColorSpace); } lay = o.needles ? 17 : 0; }
-    else if (S > .3 && h < .09 && L > .3) { if (h > .03) { if (o.wall !== undefined) { _t.set(o.wall); _k.copy(_t).multiplyScalar(lerp(.55, 1.15, L)); } else _k.setHSL(h, Math.min(1, S * 1.05), L * .88, THREE.SRGBColorSpace); lay = o.needles ? 0 : 20; } }
+    else if (S > .3 && h < .09 && L > .3) { if (h > .03) { if (o.wall !== undefined) { _t.set(o.wall); _k.copy(_t).multiplyScalar(lerp(.55, 1.15, L)); } else _k.setHSL(h, Math.min(1, S * 1.05), L * .88, THREE.SRGBColorSpace); lay = o.needles || o.smooth ? 0 : 20; } }
     else if (S > .4 && h >= .09 && h < .17) { gl = o.glow ?? .3; }
     else if (S < .35 && L < .62) { _k.setHSL(.68, .3, L * .85, THREE.SRGBColorSpace); lay = 0; }
     else if (L > .85) { lay = o.plain ? 0 : 18; _k.setRGB(1, 1, 1); }
@@ -128,7 +128,7 @@ export function grandTree() {
   for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + r() * .2, q = 2.4 + r() * 1.7, w = .8 + r() * .7; gift(g, Math.cos(a) * q, 0, Math.sin(a) * q, w, .6 + r() * .7, w, [PAL.red, PAL.blue, PAL.purple, PAL.gold, PAL.teal, PAL.pink][i % 6], [PAL.gold, 0xffffff, PAL.red][i % 3], r() * 3); }
   return g;
 }
-export function gingerFolk(w) { const g = new Geo(); K(g, w ? 'gingerbread-woman' : 'gingerbread-man', 0, 0, 0, 0, 3.1, { plain: true, wall: 0xd98a45 }); return g; }
+export function gingerFolk(w) { const g = new Geo(); K(g, w ? 'gingerbread-woman' : 'gingerbread-man', 0, 0, 0, 0, 3.1, { plain: true, smooth: true, wall: 0xd98a45 }); return g; }
 export function humbug() { // grumpy coal-snow imp
   const g = new Geo(); g.sph(.55, 0, .6, 0, 0x5a4a86, { layer: 'fur', uv: 1.5, scale: [1, .95, 1], color2: 0x7a6ab8 }); for (const s of [-1, 1]) { g.sph(.17, s * .2, .75, .42, 0xffffff, { seg: 8, hs: 6 }); g.sph(.08, s * .17, .73, .57, 0x20162e, { seg: 6, hs: 5 }); g.box(.34, .09, .12, s * .2, .93, .47, 0x2a1e48, { rot: [0, 0, s * .45] }); g.cyl(.02, .13, .45, s * .34, 1.15, 0, 0xffe0a0, { rot: [0, 0, -s * .5], seg: 6 }); g.sph(.18, s * .28, .1, .1, 0x3b2f66, { scale: [1, .7, 1.4], seg: 7, hs: 5 }); g.sph(.16, s * .6, .55, .1, 0x5a4a86, { seg: 7, hs: 5 }); } g.box(.36, .06, .06, 0, .46, .54, 0x20162e); for (const x of [-.1, .1]) g.cyl(.045, .005, .12, x, .42, .56, 0xffffff, { seg: 4 }); return g; }
 export const COLLECT = {
