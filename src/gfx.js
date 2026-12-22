@@ -14,7 +14,7 @@ export function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6
 export const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 export const pick = a => a[Math.floor(Math.random() * a.length)];
 
-export const LAYER = { plain: 0, planks: 1, logs: 2, shingle: 3, stone: 4, snow: 5, fur: 6, candy: 7, stars: 8, scales: 9, window: 10, gift: 11, knit: 12, ice: 13, ribs: 14, brick: 15, bark: 16, needles: 17, roofsnow: 18, stripes: 19 };
+export const LAYER = { plain: 0, planks: 1, logs: 2, shingle: 3, stone: 4, snow: 5, fur: 6, candy: 7, stars: 8, scales: 9, window: 10, gift: 11, knit: 12, ice: 13, ribs: 14, brick: 15, bark: 16, needles: 17, roofsnow: 18, stripes: 19, grain: 20 };
 
 export function canvas(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
 
@@ -46,6 +46,7 @@ function layerPainters(r) {
     x => { fill(x, g(200)); for (let i = 0; i < 220; i++) { const px = r() * 256, py = r() * 256, v = r(); wrap(x, px, py, 30, () => { x.strokeStyle = v < .45 ? 'rgba(10,40,60,.4)' : 'rgba(255,255,255,.55)'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, -10); x.lineTo((v - .5) * 14, 12); x.stroke(); }); } },
     x => { fill(x, '#fff'); x.fillStyle = 'rgba(150,195,245,.4)'; for (let i = 0; i < 12; i++) { const px = r() * 256, py = r() * 256; wrap(x, px, py, 40, () => { x.beginPath(); x.ellipse(0, 0, 26, 8, 0, 0, TAU); x.fill(); }); } },
     x => { fill(x, '#fff'); x.fillStyle = '#ff2f52'; for (let i = 0; i < 4; i++) x.fillRect(0, i * 64, 256, 32); },
+    x => { fill(x, g(245)); for (let i = 0; i < 46; i++) { const px = r() * 256, py = r() * 256, l = 26 + r() * 60, d = r() < .62; wrap(x, px, py, 90, () => { x.strokeStyle = d ? 'rgba(80,35,25,.3)' : 'rgba(255,255,255,.7)'; x.lineWidth = 2 + r() * 2; x.beginPath(); x.moveTo(-l, 0); x.quadraticCurveTo(0, 5, l, 0); x.stroke(); }); } for (let i = 0; i < 4; i++) { const px = r() * 256, py = r() * 256; wrap(x, px, py, 20, () => { x.strokeStyle = 'rgba(80,35,25,.55)'; x.lineWidth = 3; x.beginPath(); x.ellipse(0, 0, 9, 5, 0, 0, TAU); x.stroke(); x.fillStyle = 'rgba(80,35,25,.5)'; x.beginPath(); x.ellipse(0, 0, 4, 2.5, 0, 0, TAU); x.fill(); }); } },
   ];
 }
 
@@ -81,9 +82,9 @@ export function patchToon(mat, layered) {
     s.fragmentShader = 'uniform vec3 uRim; uniform float uRimAmt; uniform float uFlash; uniform vec3 uFlashC;\n' + s.fragmentShader.replace('#include <opaque_fragment>', RIM);
     if (layered) {
       Object.assign(s.uniforms, { uLayers: U.uLayers, uGlow: U.uGlow });
-      s.vertexShader = 'attribute vec2 aux; attribute vec2 tuv; varying vec2 vAux; varying vec2 vTuv;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vAux = aux; vTuv = tuv;');
-      s.fragmentShader = 'uniform sampler2DArray uLayers; uniform float uGlow; varying vec2 vAux; varying vec2 vTuv;\n' + s.fragmentShader
-        .replace('#include <map_fragment>', 'diffuseColor.rgb *= texture(uLayers, vec3(vTuv, floor(vAux.x + .5))).rgb;')
+      s.vertexShader = 'attribute vec2 aux; attribute vec2 tuv; varying vec2 vAux; flat out float vLay; varying vec2 vTuv;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vAux = aux; vLay = aux.x; vTuv = tuv;');
+      s.fragmentShader = 'uniform sampler2DArray uLayers; uniform float uGlow; varying vec2 vAux; flat in float vLay; varying vec2 vTuv;\n' + s.fragmentShader
+        .replace('#include <map_fragment>', 'diffuseColor.rgb *= texture(uLayers, vec3(vTuv, floor(vLay + .5))).rgb;')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * (vAux.y > 1.0 ? vAux.y - 1.0 : vAux.y * uGlow);');
     }
   };

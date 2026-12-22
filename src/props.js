@@ -23,7 +23,7 @@ export function K(g, n, x = 0, y = 0, z = 0, ry = 0, s = 1, o = {}) {
   for (let i = 0; i < p.col.length / 3; i++) {
     _k.setRGB(p.col[i * 3], p.col[i * 3 + 1], p.col[i * 3 + 2]); _k.getHSL(_h, THREE.SRGBColorSpace); const { h, s: S, l: L } = _h; let lay = 0, gl = 0;
     if (S > .3 && h > .36 && h < .5) { if (o.roof !== undefined) { _t.set(o.roof); _k.copy(_t).multiplyScalar(lerp(.7, 1.12, L)); } else { _k.setHSL(h - .015, Math.min(1, S * 1.35), L * .95, THREE.SRGBColorSpace); } lay = o.needles ? 17 : 0; }
-    else if (S > .3 && h < .09 && L > .3) { if (h > .03) { if (o.wall !== undefined) { _t.set(o.wall); _k.copy(_t).multiplyScalar(lerp(.55, 1.15, L)); } else _k.setHSL(h, Math.min(1, S * 1.05), L * .88, THREE.SRGBColorSpace); lay = o.needles ? 0 : 1; } }
+    else if (S > .3 && h < .09 && L > .3) { if (h > .03) { if (o.wall !== undefined) { _t.set(o.wall); _k.copy(_t).multiplyScalar(lerp(.55, 1.15, L)); } else _k.setHSL(h, Math.min(1, S * 1.05), L * .88, THREE.SRGBColorSpace); lay = o.needles ? 0 : 20; } }
     else if (S > .4 && h >= .09 && h < .17) { gl = o.glow ?? .3; }
     else if (S < .35 && L < .62) { _k.setHSL(.68, .3, L * .85, THREE.SRGBColorSpace); lay = 0; }
     else if (L > .85) { lay = o.plain ? 0 : 18; _k.setRGB(1, 1, 1); }
