@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Jingle Kaiju 12</title>
+<meta name="description" content="Twelve days to grow a Christmas village, find your spirit and flatten some kaiju.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/jsm/"}}</script>
+</head>
+<body data-device="key">
+<canvas id="c"></canvas>
+<div id="fade"></div>
+<div id="hud">
+  <div id="day"><b>DAY</b><i id="dayn">1</i><s>/12</s></div>
+  <div id="stats"><div class="st" id="st-size"><em>🏘️</em><b>0</b><span>VILLAGE</span></div><div class="st" id="st-spirit"><em>✨</em><b>0</b><span>SPIRIT</span></div></div>
+  <div id="mission"><h3></h3><div id="prog"></div><div id="timer"></div></div>
+  <div id="me"><div class="pt"><canvas id="pt-me" width="128" height="128"></canvas></div><div class="bar"><u></u></div><span id="mename">BECKY</span></div>
+  <div id="battle">
+    <div class="hp l"><div class="pt"><canvas id="pt-l" width="160" height="160"></canvas></div><div class="nm"></div><div class="bar"><s></s><u></u></div><div class="gems"><i></i><i></i><i></i></div></div>
+    <div class="hp r"><div class="pt"><canvas id="pt-r" width="160" height="160"></canvas></div><div class="nm"></div><div class="bar"><s></s><u></u></div></div>
+    <div id="combo"><b>0</b><span>HIT!</span></div>
+    <div id="superhint">SPIRIT DRIVE READY <kbd></kbd></div>
+  </div>
+  <div id="prompt"></div>
+  <div id="arrow">➤</div>
+  <div id="fish"><div class="track"><div class="zone"></div><div class="fi">🐟</div></div><div class="fill"><u></u></div></div>
+  <div id="dance"></div>
+</div>
+<div id="labels"></div>
+<div id="banner"><h1></h1><h2></h2></div>
+<div id="dialog"><div class="pt"><canvas id="pt-d" width="256" height="256"></canvas></div><div class="box"><b class="who"></b><p></p><i class="next">▼</i></div></div>
+<div id="cards"><h1>GROW THE VILLAGE!</h1><div class="purse"></div><div class="row"></div><button class="done">END THE DAY ➜</button></div>
+<div id="results"><div class="in"></div></div>
+<div id="title">
+  <div id="logo"><div class="l1"></div><div class="l2"></div><div class="tw">12</div><div class="sub">TWELVE DAYS · ONE VILLAGE · BIG MONSTERS</div></div>
+  <div class="menu"><button data-m="start">NEW GAME</button><button data-m="cont">CONTINUE</button><button data-m="how">HOW TO PLAY</button></div>
+  <div id="press">PRESS ANY BUTTON</div>
+  <div id="credit">Characters made with Meshy · Holiday Kit by Kenney · Carols: public domain</div>
+</div>
+<div id="pause"><div class="in"><h1>PAUSED</h1><table><tr><td>Move</td><td>WASD / arrows</td><td>Left stick</td></tr><tr><td>Camera</td><td>Drag mouse, wheel to zoom</td><td>Right stick</td></tr><tr><td>Jump (×2)</td><td>Space</td><td>A</td></tr><tr><td>Attack / Heavy</td><td>J / K, or left / right click</td><td>X / Y</td></tr><tr><td>Talk, use, grab, ride Rudy</td><td>E</td><td>B</td></tr><tr><td>Dash</td><td>Shift</td><td>RB</td></tr><tr><td>Spirit Drive (3 gems)</td><td>L or Q</td><td>LB</td></tr></table><label>Volume <input type="range" id="vol" min="0" max="1" step=".05"></label><button id="resume">RESUME</button></div></div>
+<div id="touch"><button data-act="jump">⤴</button><button data-act="attack">👊</button><button data-act="heavy">💥</button><button data-act="use">★</button><button data-act="dash">»</button><button data-act="super">✦</button><button data-act="pause">Ⅱ</button></div>
+<div id="stick"><div id="nub"></div></div>
+<div id="load"><div class="l"><h1>JINGLE KAIJU</h1><div class="bar"><u></u></div><p>Waking the elves…</p></div></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

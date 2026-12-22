@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#9cc}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/jsm/"}}</script>
+<script type=module>
+// Developer tool: contact sheet of every clip. ?m=becky
+import * as THREE from 'three'; import {initGfx} from '../src/gfx.js'; import {loadCast,Actor,models} from '../src/characters.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); document.body.append(r.domElement); initGfx(); r.autoClear=false; r.setClearColor(0x88aacc);
+await loadCast(); const q=new URLSearchParams(location.search).get('m')||'becky';
+const s=new THREE.Scene(),d=new THREE.DirectionalLight(0xffffff,2.6);d.position.set(3,6,5);s.add(d,new THREE.HemisphereLight(0xcfe4ff,0x8a7fb0,1.6));
+const a=new Actor(q);s.add(a.root);const cl=Object.keys(models[q].clips),W=150,H=150,N=8;
+r.setSize(W*N,H*cl.length);r.clear();r.setScissorTest(true);const h=a.height;
+const c=new THREE.PerspectiveCamera(30,1,.1,100);c.position.set(h*1.3,h*.9,h*2.6);c.lookAt(0,h*.48,0);
+cl.forEach((n,j)=>{const act=a.play(n,{fade:0,restart:true});a.mixer.stopAllAction();act.reset().play();for(let i=0;i<N;i++){act.time=models[q].clips[n].duration*(i/(N-.99));a.mixer.update(0);r.setViewport(i*W,(cl.length-1-j)*H,W,H);r.setScissor(i*W,(cl.length-1-j)*H,W,H);r.render(s,c)}});
+window.info=cl.map(n=>n+':'+models[q].clips[n].name+' '+models[q].clips[n].duration.toFixed(2)+' travel='+((models[q].clips[n].travel||0)).toFixed(2));window.ready=1;
+</script>

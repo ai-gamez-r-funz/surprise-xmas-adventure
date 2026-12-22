@@ -1,0 +1,59 @@
+# Jingle Kaiju 12 🎄🦖
+
+A third-person Christmas village adventure and kaiju brawler for the browser, built with Three.js in the spirit of late Dreamcast arcade games.
+
+Becky has lost her Christmas spirit. Over the twelve days of Christmas she runs errands for Julio the elf (with Rudy the reindeer), turns kindness into Spirit, and grows the tiniest village in the world. Every other night something very large comes to flatten it.
+
+## Play
+
+The game is a static site with no build step. To run it locally:
+
+```bash
+npx serve .
+```
+
+(or any static file server; opening `index.html` straight from disk will not work, because browsers block modules and models on `file://`).
+
+To publish it, set **Settings → Pages → Source** to **GitHub Actions**. Every push to `main` then deploys.
+
+| | Keyboard / mouse | Gamepad | Touch |
+|---|---|---|---|
+| Move | WASD / arrows | Left stick | Left side of screen |
+| Camera | Drag, wheel to zoom | Right stick | Drag right side |
+| Jump (double jump) | Space | A | ⤴ |
+| Attack / Heavy | J / K or left / right click | X / Y | 👊 / 💥 |
+| Talk, use, grab, ride | E | B | ★ |
+| Dash | Shift | RB | » |
+| Spirit Drive (3 gems) | L or Q | LB | ✦ |
+
+## How it works
+
+- **12 days, 12 errands**: collecting, ice fishing, lantern runs, wreath deliveries, reindeer races, humbug bonking, a copy-me dance-off and rooftop rescues.
+- **Build**: spend Spirit on buildings each evening. The border, forest and grand tree grow with the village.
+- **Kaiju nights** (days 2, 4, 6, 8, 10, 12): combos, throwable scenery, gems and a super beam. Buildings can be destroyed, so protect them.
+- The score is the size of the village at the end.
+
+## Code map
+
+| File | Purpose |
+|---|---|
+| `src/gfx.js` | Cel shading, ink outlines, texture array, geometry builder |
+| `src/characters.js` | GLB loading, clip aliases, animation sharing between rigs |
+| `src/props.js` | Kenney kit baking and modular building recipes |
+| `src/world.js` | Terrain, sky, lighting moods, plots, colliders, railway |
+| `src/player.js` | Becky, Rudy, Julio and the camera |
+| `src/missions.js` | The twelve days and every mission type |
+| `src/battle.js` | Kaiju fighting and enemy behaviour |
+| `src/audio.js` | Synthesised music and sound effects |
+| `src/ui.js`, `style.css` | HUD, dialogue and menus |
+
+Developer URLs: `?day=7` starts on a given day, `?battle=dragon` or `?battle=xeno&level=4` starts in a fight, and `tools/inspect.html?m=becky` shows every animation clip.
+
+## Credits
+
+- **Character models** (`Models/`): made by the repository owner with [Meshy](https://www.meshy.ai/), licensed CC BY 4.0. These are the exception to the repository's CC0 licence.
+- **[Holiday Kit](https://kenney.nl/assets/holiday-kit)** by [Kenney](https://kenney.nl): CC0.
+- **[three.js](https://threejs.org)**: MIT (`vendor/three/LICENSE`).
+- **Fonts**: Luckiest Guy (Apache 2.0) and Fredoka (SIL OFL 1.1), licences in `vendor/fonts/`.
+- **Music**: original synth arrangements of public-domain carols, generated in code.
+- Everything else: CC0.
