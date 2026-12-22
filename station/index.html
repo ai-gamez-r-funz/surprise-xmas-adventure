@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Silent Bite</title>
+<meta name="description" content="A comedy survival-horror whodunnit about a stolen pudding, a lonely Queen and far too many sprouts.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍮</text></svg>">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/jsm/"}}</script>
+</head>
+<body data-device="key">
+<canvas id="c"></canvas><div id="vig"></div><div id="fade"></div>
+<div id="hud">
+  <div id="case"><h3>THE CASE OF THE MISSING PUDDING</h3><ul></ul><small></small></div>
+  <div id="room"></div><div id="mission"></div>
+  <div id="belly"><span>SPROUTS EATEN</span><i></i><i></i><i></i><i></i></div>
+  <div id="crk">🎉 <b>1</b><span></span></div>
+  <div id="me"><div class="pt"><canvas id="pt-me" width="128" height="128"></canvas></div><div class="bar"><u></u></div><span id="mename">BECKY</span></div>
+  <canvas id="tracker" width="240" height="240"></canvas>
+  <div id="bark"><div class="pt"><canvas id="pt-b" width="128" height="128"></canvas></div><div><b></b><p></p></div></div>
+  <div id="prompt"></div><div id="arrow">➤</div>
+</div>
+<div id="labels"></div><div id="doors"></div>
+<div id="door"><i></i><i></i></div>
+<div id="note"><div class="in"><h1>CASE FILE</h1><div class="facts"></div><div class="sus"></div><small>Two clues are enough to name one elf. Ring the dinner gong when you are sure.</small></div></div>
+<div id="banner"><h1></h1><h2></h2></div>
+<div id="dialog"><div class="pt"><canvas id="pt-d" width="256" height="256"></canvas></div><div class="box"><b class="who"></b><p></p><i class="next">▼</i></div></div>
+<div id="results"><div class="in"></div></div>
+<div id="title">
+  <div id="logo"><div class="l1"></div><div class="l2"></div><div class="sub">A JINGLE KAIJU MYSTERY · PROOF OF CONCEPT</div></div>
+  <div class="menu"><button data-m="start">SIT DOWN TO DINNER</button><button data-m="how">HOW TO PLAY</button></div>
+  <div id="foot"><div id="press">PRESS ANY BUTTON</div><div id="credit">Characters made with Meshy · Space Kit and Holiday Kit by Kenney · Carols: public domain</div></div>
+</div>
+<div id="pause"><div class="in"><h1>PAUSED</h1><p>Find two clues, work out which elf took the pudding, then ring the gong in the Dining Hall. The Queen only wants you to finish your sprouts. Do not let her.</p><table><tr><td>Move</td><td>WASD / arrows</td><td>Left stick</td></tr><tr><td>Sprint (she can hear it)</td><td>Hold Shift</td><td>RB</td></tr><tr><td>Search, talk, hide</td><td>E</td><td>B</td></tr><tr><td>Pull a cracker (distracts her)</td><td>J or click</td><td>X</td></tr><tr><td>Case file</td><td>Q or L</td><td>LB</td></tr></table><label>Volume <input type="range" id="vol" min="0" max="1" step=".05"></label><button id="resume">RESUME</button></div></div>
+<div id="touch"><button data-act="attack">🎉</button><button data-act="use">★</button><button data-act="dash">»</button><button data-act="super">📋</button><button data-act="pause">Ⅱ</button></div>
+<div id="stick"><div id="nub"></div></div>
+<div id="load"><div class="l"><h1>SILENT BITE</h1><div class="bar"><u></u></div><p>Buttering the sprouts…</p></div></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

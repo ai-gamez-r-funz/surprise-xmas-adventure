@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { V3, clamp } from './gfx.js';
 const $ = s => document.querySelector(s);
 // name, right-hand side?, babble pitch
-const VOICE = { becky: ['Becky', 1, 520], julio: ['Julio', 0, 430], rudy: ['Rudy', 0, 250], starry: ['???', 1, 170], beets: ['Beets', 0, 690], pouch: ['Pouch', 0, 330], mei: ['Mei', 0, 580] };
+const VOICE = { becky: ['Becky', 1, 520], julio: ['Julio', 0, 430], rudy: ['Rudy', 0, 250], starry: ['???', 1, 170], beets: ['Beets', 0, 690], pouch: ['Pouch', 0, 330], mei: ['Mei', 0, 580], xeno: ['The Queen', 1, 150], dragon: ['Chef Ember', 1, 120] };
 export class UI {
   constructor(g) { this.g = g; this.tags = new Map(); this.hud = $('#hud'); const L = $('#logo'); const sp = (t, r) => [...t].map((c, i) => `<span style="rotate:${r[i % r.length]}deg;animation-delay:${-i * .37}s;font-size:${[1, 1.12, .96, 1.06][i % 4]}em">${c}</span>`).join(''); L.querySelector('.l1').innerHTML = sp('JINGLE', [-9, 5, -4, 7, -6, 4]); L.querySelector('.l2').innerHTML = sp('KAIJU', [-6, 6, -3, 8, -7]); }
   hudOn(v) { this.g.hudShown = v; this.hud.classList.toggle('on', v); } fight(v) { this.hud.classList.toggle('fight', v); }

@@ -51,10 +51,17 @@ To publish it, set **Settings → Pages → Source** to **GitHub Actions**. Ever
 
 Developer URLs: `?day=7` starts on a given day, `?day=9&ruins=7,28` starts with repairs to do, `?battle=dragon` or `?battle=xeno&level=4` starts in a fight, and `tools/inspect.html?m=becky` shows every animation clip.
 
+## Bonus: Silent Bite (proof of concept)
+
+[`station/`](station/) is a second game built from the same cast and engine: a comedy survival-horror whodunnit. The Queen has invited everyone to her space station for Christmas dinner, the lights go out, and somebody takes the pudding. Search seven rooms for clues, work out which elf did it, and ring the dinner gong to accuse them. The Queen is stalking the corridors, but only because you have not finished your sprouts. The thief and the clue locations change every time.
+
+Play it at `station/` on the same site. Move with WASD, sprint with Shift, search/talk/hide with E, pull a cracker with J, open the case file with Q. Gamepad and touch use the same scheme as the main game.
+
 ## Credits
 
 - **Character models** (`Models/`): made by the repository owner with [Meshy](https://www.meshy.ai/), licensed CC BY 4.0. These are the exception to the repository's CC0 licence.
 - **[Holiday Kit](https://kenney.nl/assets/holiday-kit)** by [Kenney](https://kenney.nl): CC0.
+- **[Space Kit](https://kenney.nl/assets/space-kit)** by [Kenney](https://kenney.nl): CC0 (used by `station/`).
 - **[three.js](https://threejs.org)**: MIT (`vendor/three/LICENSE`).
 - **Fonts**: Luckiest Guy (Apache 2.0) and Fredoka (SIL OFL 1.1), licences in `vendor/fonts/`.
 - **Music**: original synth arrangements of public-domain carols, generated in code.
