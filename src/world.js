@@ -1,7 +1,8 @@
 // The village: terrain, sky, lighting moods, plots, buildings, colliders and the ever-expanding border.
 import * as THREE from 'three';
 import { Geo, V3, TAU, LAYER, U, canvas, clamp, lerp, damp, rand, rng, smooth, meshOf, instanced, layerMat, patchToon, glow, starTex, glowTex, angDiff } from './gfx.js';
-import { BUILDINGS, PAL, grandTree, gingerFolk, bulbs, K } from './props.js';
+import { SPOTS, BED } from './story.js';
+import { BUILDINGS, PAL, grandTree, gingerFolk, bulbs, K, ruin, pouchBed, podium } from './props.js';
 
 export const LAKE = { x: 27, z: 27, r: 11.5 };
 const MOODS = {
@@ -85,6 +86,7 @@ export class World {
     for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .78, x = Math.cos(a) * 20.3, z = Math.sin(a) * 20.3; solo(g => K(g, i % 2 ? 'candy-cane-green' : 'candy-cane-red', x, 0, z, -a, 9, { plain: true }), x, z, 1.3); this.addCircle(x, z, .5, 4); }
     // toy railway around the plaza
     const TR = this.TR = 22.4; for (const q of [-.72, .72]) g.tor(TR + q, .07, 0, .22, 0, 0xb9c4f0, { rot: [Math.PI / 2, 0, 0], seg: 110, ts: 4 }); for (let i = 0; i < 110; i++) { const a = i / 110 * TAU; g.box(2.1, .14, .42, Math.cos(a) * TR, .1, Math.sin(a) * TR, 0xa8683c, { rot: [0, -a, 0], layer: 'planks' }); }
+    this.furn = [[pouchBed(), BED.x, BED.z, BED.ry, 1.1, .7], [podium(), SPOTS.mei[0], SPOTS.mei[1], 0, 1.6, .35]].map(([q, x, z, ry, r, top]) => { const m = meshOf(q); m.position.set(x, 0, z); m.rotation.y = ry; m.visible = false; this.scene.add(m); return { m, col: this.addCircle(x, z, r, top) }; }); for (const f of this.furn) f.col.off = true;
     this.train = ['train-locomotive', 'train-tender', 'train-wagon', 'train-wagon-logs'].map((n, i) => { const q = new Geo(); K(q, n, 0, .2, 0, 0, 7, { plain: true, glow: 1.4 }); const m = meshOf(q); this.scene.add(m); const c = this.addCircle(0, 0, 1.25, 2.1); c.train = true; return { m, c, off: [0, 3.9, 7.8, 13][i] }; }); this.trainA = 0; this.trainV = 0; this.trainOn = true;
     this.plazaMesh = meshOf(g); this.scene.add(this.plazaMesh);
   }
@@ -106,18 +108,26 @@ export class World {
   floor(p, y) { let h = 0; for (const c of this.colliders) { if (c.off) continue; const dx = p.x - c.x, dz = p.z - c.z; if (Math.abs(dx) > c.r + .2 || Math.abs(dz) > c.r + .2) continue; if (c.box) { const lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c; if (Math.abs(lx) > c.hw + .1 || Math.abs(lz) > c.hd + .1) continue; } else if (dx * dx + dz * dz > c.r * c.r) continue; const t = this.heightAt(c, p.x, p.z); if (t > h && y >= t - .5) h = t; } return h; }
   randomSpot(rmin = 8, rmax = this.radius - 4, clear = 1.6) { for (let i = 0; i < 200; i++) { const a = rand(TAU), d = Math.sqrt(rand(rmin * rmin, rmax * rmax)), x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 1) continue; if (this.colliders.some(c => !c.off && Math.hypot(c.x - x, c.z - z) < c.r + clear)) continue; return new V3(x, 0, z); } return new V3(rmin, 0, 0); }
   // ---- buildings
-  freePlots() { return this.plots.filter(p => !p.b && p.d + 5.4 < this.targetRadius); }
+  freePlots() { return this.plots.filter(p => !p.b && !p.ruin && p.d + 5.4 < this.targetRadius); }
+  at(i) { return this.plots[i]?.b || null; }
+  ruins() { return this.plots.filter(p => p.ruin); }
   size() { return this.buildings.reduce((s, b) => s + b.def.value, 0); }
   has(t) { return this.buildings.filter(b => b.type === t).length; }
-  place(type, seed = Math.random() * 1e6 | 0, instant = false) {
-    const free = this.freePlots(); if (!free.length) return null; const pl = free[0].ring === free[free.length - 1].ring ? free[seed % free.length] : free.filter(p => p.ring === free[0].ring)[seed % free.filter(p => p.ring === free[0].ring).length], def = BUILDINGS[type], g = new Geo(); def.make(g, rng(seed + 7)); const grp = new THREE.Group(), body = meshOf(g); grp.add(body); const b = { type, def, plot: pl, group: grp, body, hp: def.hp, seed, pop: instant ? 1 : 0, x: pl.x, z: pl.z, sh: 0 };
+  place(type, seed = Math.random() * 1e6 | 0, instant = false, slot = null) { // slot: fixed plot index, else any free plot
+    const free = slot == null ? this.freePlots() : [this.plots[slot]]; if (!free.length || free[0].b) return null; const pl = free[0].ring === free[free.length - 1].ring ? free[seed % free.length] : free.filter(p => p.ring === free[0].ring)[seed % free.filter(p => p.ring === free[0].ring).length], def = BUILDINGS[type], g = new Geo(); def.make(g, rng(seed + 7)); const grp = new THREE.Group(), body = meshOf(g); grp.add(body); const b = { type, def, name: def.name, plot: pl, group: grp, body, hp: def.hp, seed, pop: instant ? 1 : 0, x: pl.x, z: pl.z, sh: 0 };
     if (def.spin) { const sg = new Geo(); def.spin(sg); b.wheel = meshOf(sg); b.wheel.position.y = 8.7; grp.add(b.wheel); b.gond = []; for (let i = 0; i < 12; i++) { const q = new Geo(); def.gondola(q, i); const m = meshOf(q); grp.add(m); b.gond.push(m); } }
     grp.position.set(pl.x, 0, pl.z); grp.rotation.y = pl.ry; grp.scale.setScalar(instant ? 1 : .001); this.scene.add(grp); pl.b = b; b.col = this.addBox(pl.x, pl.z, def.w / 2, def.d / 2, pl.ry, def.eave, def.ridge > def.eave ? def.ridge : 0); this.buildings.push(b); for (const t of this.trees) if (Math.hypot(t.x - pl.x, t.z - pl.z) < 6.5) t.gone = true; return b;
   }
-  damage(b, d, fx, sfx) { if (b.dead) return false; b.hp -= d; b.sh = .5; if (fx) { const p = new V3(b.x, 2.5, b.z); fx.burst(p, { n: 10, speed: 9, colors: [0xffffff, 0xc07a45, 0xff5f5f], size: .7, kind: 3, g: 18, up: 8, life: 1, drag: .5, spread: 1.5 }); fx.puff(p, 6, 1.6, 0xe8d8ff, 5); } if (b.hp <= 0) { if (this.wreckLeft-- <= 0) { b.hp = 1; sfx?.('crack'); return false; } this.destroy(b, fx); sfx?.('crumble'); return true; } sfx?.('crack'); return false; }
+  // Only the night's announced targets can lose hearts; anything else just wobbles.
+  damage(b, fx, sfx, soft) { if (b.dead || this.t < (b.safe || 0)) return false; b.safe = this.t + 1.1; b.sh = b.goal ? .5 : .25; if (fx) { const p = new V3(b.x, 2.5, b.z); fx.puff(p, 6, 1.6, 0xe8d8ff, 5); if (b.goal) fx.burst(p, { n: 14, speed: 9, colors: [0xffffff, 0xc07a45, 0xff5f5f], size: .7, kind: 3, g: 18, up: 8, life: 1, drag: .5, spread: 1.5 }); } sfx?.('crack'); if (!b.goal || soft || --b.hearts > 0) return false; this.wreck(b, fx); sfx?.('crumble'); return true; }
   destroy(b, fx) { b.dead = true; b.col.off = true; this.colliders.splice(this.colliders.indexOf(b.col), 1); this.buildings.splice(this.buildings.indexOf(b), 1); b.plot.b = null; const p = new V3(b.x, 1.5, b.z); if (fx) { fx.burst(p, { n: 36, speed: 14, colors: [0xffffff, 0xc07a45, 0xff5f5f, 0xffc928], size: 1.1, kind: 3, g: 20, up: 14, life: 1.6, drag: .4, spread: 2 }); fx.puff(p, 16, 2.8, 0xe8d8ff, 9); fx.addShake(.6); fx.time(.7, k => { b.group.scale.set(1 + k * .25, Math.max(.001, 1 - k * k), 1 + k * .25); b.group.rotation.z = k * .25; b.group.position.y = -k * .6; }, () => this.removeMesh(b)); } else this.removeMesh(b); }
+  // A kaiju knocked it down: leave a ruin to be mended in the morning.
+  wreck(b, fx) { const p = b.plot, info = { type: b.type, seed: b.seed, name: b.name }; this.destroy(b, fx); this.addRuin(p, info); }
+  addRuin(p, { type, seed, name }) { const def = BUILDINGS[type], m = meshOf(ruin(def.w, def.d, rng(seed + 3))); m.position.set(p.x, 0, p.z); m.rotation.y = p.ry; this.scene.add(m); p.ruin = { type, seed, name, m, col: this.addBox(p.x, p.z, def.w / 2, def.d / 2, p.ry, 1, 0) }; }
+  clearRuin(p) { const r = p.ruin; if (!r) return null; this.scene.remove(r.m); r.m.traverse(o => { if (o.isMesh && !o.userData.outline) o.geometry.dispose(); }); this.colliders.splice(this.colliders.indexOf(r.col), 1); p.ruin = null; return r; }
   removeMesh(b) { this.scene.remove(b.group); b.group.traverse(o => { if (o.isMesh && !o.userData.outline) o.geometry.dispose(); }); }
   expand(R) { this.targetRadius = Math.max(this.targetRadius, R); this.paintGround(); }
+  furnish(i, on) { const f = this.furn[i]; f.m.visible = on; f.col.off = !on; }
   setTree(s) { this.treeS = s; }
   populate(n, hide) { n = Math.min(60, n); this.folk.forEach((f, i) => { const on = !hide && i < n; if (on && !f.on) { const b = this.buildings.length ? this.buildings[i % this.buildings.length] : null, d = b ? Math.hypot(b.x, b.z) : 14; f.x = b ? b.x * (1 - 5 / d) : rand(-12, 12); f.z = b ? b.z * (1 - 5 / d) : 14; f.tx = f.x; f.tz = f.z; } f.on = on ? 1 : 0; f.vis = f.vis || 0; }); }
   update(dt, focus) {
@@ -125,7 +135,7 @@ export class World {
     let dirty = false; if (Math.abs(this.radius - this.targetRadius) > .01) { this.radius = damp(this.radius, this.targetRadius, 1.6, dt); if (Math.abs(this.radius - this.targetRadius) < .02) this.radius = this.targetRadius; dirty = true; }
     for (const s of this.trees) { const want = s.gone || (s.d < this.radius + 2.5) ? 0 : 1; if (s.k !== want) { s.k = Math.abs(s.k - want) < .02 ? want : damp(s.k, want, 5, dt); dirty = true; } } if (dirty) this.layoutForest();
     const ts = damp(this.tree.scale.x, this.treeS, 2, dt); this.tree.scale.setScalar(ts); this.treeCol.r = 4.2 * ts; this.star.position.set(0, 14.6 * ts, 0); this.star.scale.setScalar((7 + Math.sin(this.t * 3) * 1.2) * ts * 1.3); this.star.material.rotation = this.t * .25;
-    for (const b of this.buildings) { if (b.pop < 1) { b.pop = Math.min(1, b.pop + dt * 1.15); const k = b.pop, e = k === 1 ? 1 : 1 + Math.pow(2, -9 * k) * Math.sin((k * 9 - .75) * 2.1) * -1; b.group.scale.set(lerp(e, 1, .3 * k) || .001, Math.max(.001, e), lerp(e, 1, .3 * k) || .001); } if (b.sh > 0) { b.sh -= dt; const s = Math.max(0, b.sh); b.body.rotation.z = Math.sin(this.t * 60) * .05 * s * 2; b.body.position.x = Math.sin(this.t * 47) * .2 * s; } if (b.wheel) { b.wheel.rotation.z += dt * .35; b.gond.forEach((m, i) => { const a = i / 12 * TAU + b.wheel.rotation.z; m.position.set(Math.cos(a) * 6, 8.7 + Math.sin(a) * 6, 0); }); } }
+    for (const b of this.buildings) { if (b.mend !== undefined) { b.mk = damp(b.mk ?? 0, b.mend, 9, dt); b.group.scale.set(1, Math.max(.02, b.mk), 1); } else if (b.pop < 1) { b.pop = Math.min(1, b.pop + dt * 1.15); const k = b.pop, e = k === 1 ? 1 : 1 + Math.pow(2, -9 * k) * Math.sin((k * 9 - .75) * 2.1) * -1; b.group.scale.set(lerp(e, 1, .3 * k) || .001, Math.max(.001, e), lerp(e, 1, .3 * k) || .001); } if (b.sh > 0) { b.sh -= dt; const s = Math.max(0, b.sh); b.body.rotation.z = Math.sin(this.t * 60) * .05 * s * 2; b.body.position.x = Math.sin(this.t * 47) * .2 * s; } if (b.wheel) { b.wheel.rotation.z += dt * .35; b.gond.forEach((m, i) => { const a = i / 12 * TAU + b.wheel.rotation.z; m.position.set(Math.cos(a) * 6, 8.7 + Math.sin(a) * 6, 0); }); } }
     this.trainV = damp(this.trainV, this.trainOn ? 5 : 0, 1, dt); this.trainA -= this.trainV / this.TR * dt; for (const t of this.train) { const a = this.trainA + t.off / this.TR, x = Math.cos(a) * this.TR, z = Math.sin(a) * this.TR; t.c.vx = (x - t.c.x) / Math.max(dt, .001); t.c.vz = (z - t.c.z) / Math.max(dt, .001); t.c.x = x; t.c.z = z; t.m.position.set(x, Math.sin(this.t * 14 + t.off) * .03, z); t.m.rotation.y = -a + Math.PI / 2; }
     this.updateFolk(dt, focus);
   }

@@ -11,11 +11,15 @@ const ROOT = new URL('../Models/', import.meta.url).href;
 export const CAST = {
   becky: { file: 'Meshy_AI_Neon_Daydream_20261221_animate_compressed.glb', lift: 1.55, height: 1.75, outline: .8 },
   julio: { file: 'Meshy_AI_rigged_julio_elf_20261212_animate_compressed.glb', lift: 1.45, height: 1.35, outline: .8 },
+  pouch: { file: 'Meshy_AI_floor4_tired_elf_3d_20261222_animate_compressed.glb', lift: 1.4, height: 1.4, outline: .8 },
+  beets: { file: 'Meshy_AI_floor3_excited_elf_3d_20261222_animate_compressed.glb', lift: 1.4, height: 1.25, outline: .8 },
+  mei: { file: 'Meshy_AI_floor5_joyful_elf_3d_20261222_animate_compressed.glb', lift: 1.4, height: 1.4, outline: .8 },
   rudy: { file: 'Meshy_AI_Jolly_Little_Reindeer_20261222_animate_compressed.glb', lift: 1.1, height: 1.75, outline: .8 },
   starry: { file: 'Meshy_AI_Starry_Stripe_Monster_20261222_animate_compressed.glb', lift: 1.15, height: 8.6, outline: 1.5 },
   dragon: { file: 'Meshy_AI_Embercrest_Dragon_20261222_animate_compressed.glb', lift: 1.3, height: 9.4, outline: 1.5 },
   xeno: { file: 'Meshy_AI_Shadow_Xenomorph_20261222_animate_compressed.glb', lift: 1.55, height: 9, outline: 1.5 },
 };
+export const ELVES = ['pouch', 'beets', 'mei'];
 export function makeLoader(manager) {
   const l = new GLTFLoader(manager), d = new DRACOLoader(manager); d.setDecoderPath(new URL('../vendor/three/jsm/libs/draco/gltf/', import.meta.url).href);
   l.setDRACOLoader(d); l.setMeshoptDecoder(MeshoptDecoder); return l;
@@ -24,24 +28,37 @@ export function makeLoader(manager) {
 const ALIAS = {
   walk: ['Walking', 'deer_walk'], run: ['Running', 'fawn_run02'], sprint: ['run_fast_2_inplace', 'horse_Canter'], idle: ['Idle', 'Idle_6', 'Idle_7', 'deer_idle'], idle2: ['Idle_8', 'Idle_5', 'deer_idle01'],
   stomp: ['Angry_Ground_Stomp_2'], arise: ['Arise'], spin: ['Axe_Spin_Attack'], slash: ['Right_Hand_Sword_Slash'], push: ['Shield_Push_Left'], kick: ['Spartan_Kick'], fall: ['falling_down'], cast: ['mage_soell_cast_1'], dizzy: ['Look_Around_Dumbfounded'],
-  jump: ['Jump_Over_Obstacle_2'], cheer: ['Cheer_with_Both_Hands_Up'], wave: ['Wave_One_Hand'], talk: ['Talk_with_Left_Hand_on_Hip', 'Talk_with_Right_Hand_Open'], talk2: ['Talk_Passionately'], shrug: ['Shrug'], sit: ['Look_Back_and_Sit'], climb: ['Ladder_Climb_Loop'], drink: ['Stand_and_Drink'],
+  jump: ['Jump_Over_Obstacle_2'], cheer: ['Cheer_with_Both_Hands_Up', 'Cheer_with_Both_Hands'], wave: ['Wave_One_Hand'], talk: ['Talk_with_Left_Hand_on_Hip', 'Talk_with_Right_Hand_Open'], talk2: ['Talk_Passionately'], shrug: ['Shrug'], sit: ['Look_Back_and_Sit'], climb: ['Ladder_Climb_Loop'], drink: ['Stand_and_Drink'],
+  sleep: ['Sleep_Normally'], flop: ['Lie_Down_Hands_Spread'], hello: ['Big_Wave_Hello'], pep: ['Motivational_Cheer'], nod: ['Agree_Gesture'], sing: ['Talk_with_Hands_Open'], sing2: ['Talk_with_Left_Hand_Raised'], listen: ['Listening_Gesture'], alert: ['Alert'],
 };
 const BONE = n => n.replace(/^mixamorig:?/, '');
 export const models = {};
 
+const MB = { becky: 9.1, julio: 5.4, rudy: 3.1, starry: 5.3, dragon: 2.6, xeno: 3.4 };
+const share = (from, to, list) => list.forEach(c => { if (!models[to].clips[c] && models[from].clips[c]) models[to].clips[c] = retarget(models[from], models[to], models[from].clips[c]); });
 export async function loadCast(onProgress) {
-  const l = makeLoader(), names = Object.keys(CAST), prog = {}; const total = { becky: 9.1, julio: 5.4, rudy: 3.1, starry: 5.3, dragon: 2.6, xeno: 3.4 };
+  const l = makeLoader(), names = Object.keys(MB), prog = {}, total = MB, sum = Object.values(total).reduce((a, b) => a + b, 0);
   await Promise.all(names.map(async n => {
-    const gltf = await l.loadAsync(ROOT + CAST[n].file, e => { prog[n] = Math.min(e.loaded / 1048576, total[n]); onProgress?.(Object.values(prog).reduce((a, b) => a + b, 0) / 28.9); });
+    const gltf = await l.loadAsync(ROOT + CAST[n].file, e => { prog[n] = Math.min(e.loaded / 1048576, total[n]); onProgress?.(Object.values(prog).reduce((a, b) => a + b, 0) / sum); });
     models[n] = prepare(n, gltf);
   }));
   // share clips between humanoids
-  const share = (from, to, list) => list.forEach(c => { if (!models[to].clips[c] && models[from].clips[c]) models[to].clips[c] = retarget(models[from], models[to], models[from].clips[c]); });
   share('starry', 'becky', ['slash', 'kick', 'spin', 'push', 'cast', 'stomp', 'fall', 'arise', 'dizzy', 'sprint']);
   share('starry', 'julio', ['cast', 'spin', 'dizzy', 'fall', 'arise', 'push', 'stomp']);
   share('becky', 'julio', ['cheer', 'wave', 'talk2', 'sit', 'climb']);
   for (const k of ['starry', 'dragon', 'xeno']) { share('becky', k, ['cheer', 'jump', 'wave']); share('julio', k, ['shrug']); }
   return models;
+}
+
+// The three waiting elves stream in behind the title screen (they are not needed until day 2),
+// one clip at a time so the animation sharing never causes a visible hitch.
+export async function loadElves() {
+  const l = makeLoader(), rest = () => new Promise(r => setTimeout(r, 12)); await Promise.all(ELVES.map(async n => { if (!models[n]) models[n] = prepare(n, await l.loadAsync(ROOT + CAST[n].file)); }));
+  // They only ship with their signature moves: borrow everyday ones, and lend theirs back.
+  const jobs = []; const s = (from, to, list) => list.forEach(c => jobs.push([from, to, [c]]));
+  for (const k of ELVES) { s('julio', k, ['idle', 'talk', 'shrug', 'jump']); s('becky', k, ['cheer', 'wave', 'talk2']); s('starry', k, ['dizzy', 'push', 'stomp', 'slash']); }
+  s('mei', 'pouch', ['listen']); s('beets', 'julio', ['pep']); s('beets', 'mei', ['nod']); s('beets', 'pouch', ['nod']);
+  for (const j of jobs) { share(...j); await rest(); }
 }
 
 function prepare(name, gltf) {
@@ -78,6 +95,7 @@ function inPlace(clip, hipNames, m) {
 
 // World-space delta retargeting: works even though each rig has its own bone rolls and proportions.
 function retarget(src, dst, clip) {
+  const live = [src, dst].map(m => [m.group, m.group.parent, m.group.scale.clone()]); for (const [g] of live) { g.removeFromParent(); g.scale.set(1, 1, 1); }
   const mapBones = Object.keys(src.bones).filter(b => dst.bones[b] && !b.startsWith('Bone_'));
   const fps = 24, n = Math.max(2, Math.ceil(clip.duration * fps)), times = new Float32Array(n), vals = {}; mapBones.forEach(b => vals[b] = new Float32Array(n * 4)); const hipP = new Float32Array(n * 3);
   const reset = m => m.rest.forEach((r, o) => { o.quaternion.copy(r.q); o.position.copy(r.p); });
@@ -96,6 +114,7 @@ function retarget(src, dst, clip) {
   }
   mixer.stopAllAction(); mixer.uncacheRoot(src.group); reset(src); reset(dst); src.group.updateMatrixWorld(true); dst.group.updateMatrixWorld(true);
   const tracks = mapBones.map(b => new THREE.QuaternionKeyframeTrack(dst.bones[b].name + '.quaternion', times, vals[b])); tracks.push(new THREE.VectorKeyframeTrack(hd.name + '.position', times, hipP));
+  for (const [g, p, q] of live) { p?.add(g); g.scale.copy(q); }
   return new THREE.AnimationClip(clip.name, clip.duration, tracks);
 }
 

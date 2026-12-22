@@ -2,7 +2,7 @@
 
 A third-person Christmas village adventure and kaiju brawler for the browser, built with Three.js in the spirit of late Dreamcast arcade games.
 
-Becky has lost her Christmas spirit. Over the twelve days of Christmas she runs errands for Julio the elf (with Rudy the reindeer), turns kindness into Spirit, and grows the tiniest village in the world. Every other night something very large comes to flatten it.
+Becky has lost her Christmas spirit. Over the twelve days of Christmas she helps Julio the elf (with Rudy the reindeer) and three friends who are each handling the wait for presents differently: **Beets**, who cannot sit still, **Pouch**, who tried to stay awake for all of it, and **Mei**, who thinks the waiting is the best part. Every good deed grows the tiniest village in the world. Every other night something very large comes to flatten it.
 
 ## Play
 
@@ -28,10 +28,11 @@ To publish it, set **Settings → Pages → Source** to **GitHub Actions**. Ever
 
 ## How it works
 
-- **12 days, 12 errands**: collecting, ice fishing, lantern runs, wreath deliveries, reindeer races, humbug bonking, a copy-me dance-off and rooftop rescues.
-- **Build**: spend Spirit on buildings each evening. The border, forest and grand tree grow with the village.
-- **Kaiju nights** (days 2, 4, 6, 8, 10, 12): combos, throwable scenery, gems and a super beam. Buildings can be destroyed, so protect them.
-- The score is the size of the village at the end.
+- **12 days, 12 errands**: runaway presents, missing melodies, night lights, guarding a nap, cocoa deliveries, reindeer races, ice fishing, a copy-me dance-off and rooftop bells. Finishing an elf's story earns a gift that helps in fights.
+- **Build**: the same buildings go up in the same place every evening, 31 in all. The border, forest and grand tree grow with the village. Spirit makes Becky's guardian form tougher.
+- **Kaiju nights** (days 2, 4, 6, 8, 10, 12): combos, throwable scenery, gems and a super beam. Each kaiju is after one or two particular buildings and nothing else can be destroyed. Hit it to distract it.
+- **Morning repairs**: anything flattened overnight is mended with a short, untimed chore, so nothing is lost for good.
+- The final rank counts missions cleared, kaiju nights won and buildings kept safe.
 
 ## Code map
 
@@ -41,13 +42,14 @@ To publish it, set **Settings → Pages → Source** to **GitHub Actions**. Ever
 | `src/characters.js` | GLB loading, clip aliases, animation sharing between rigs |
 | `src/props.js` | Kenney kit baking and modular building recipes |
 | `src/world.js` | Terrain, sky, lighting moods, plots, colliders, railway |
-| `src/player.js` | Becky, Rudy, Julio and the camera |
-| `src/missions.js` | The twelve days and every mission type |
+| `src/player.js` | Becky, Rudy, the elves and the camera |
+| `src/story.js` | The whole twelve-day plan: dialogue, missions, build order, kaiju targets |
+| `src/missions.js` | Every mission type and the repair chore |
 | `src/battle.js` | Kaiju fighting and enemy behaviour |
 | `src/audio.js` | Synthesised music and sound effects |
 | `src/ui.js`, `style.css` | HUD, dialogue and menus |
 
-Developer URLs: `?day=7` starts on a given day, `?battle=dragon` or `?battle=xeno&level=4` starts in a fight, and `tools/inspect.html?m=becky` shows every animation clip.
+Developer URLs: `?day=7` starts on a given day, `?day=9&ruins=7,28` starts with repairs to do, `?battle=dragon` or `?battle=xeno&level=4` starts in a fight, and `tools/inspect.html?m=becky` shows every animation clip.
 
 ## Credits
 

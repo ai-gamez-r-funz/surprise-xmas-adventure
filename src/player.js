@@ -1,6 +1,7 @@
 // Becky on foot (and on Rudy), plus the chase camera.
 import * as THREE from 'three';
-import { V3, clamp, damp, dampAng, angDiff, lerp, rand, TAU } from './gfx.js';
+import { V3, clamp, damp, dampAng, angDiff, lerp, rand, pick, TAU } from './gfx.js';
+import { SPOTS, BED } from './story.js';
 import { Actor } from './characters.js';
 
 export class Cam {
@@ -60,4 +61,19 @@ export class Npc {
   constructor(g, name, x, z, face) { this.g = g; this.a = new Actor(name); g.scene.add(this.a.root); this.p = new V3(x, 0, z); this.face = face; this.clip = 'idle'; this.cT = 0; this.home = [x, z]; }
   do(c, o = {}) { this.clip = c; this.opt = o; this.a.play(c, { ...o, restart: true }); this.cT = o.t ?? (o.loop === false ? this.a.dur(c) / (o.speed || 1) : 1e9); }
   update(dt) { const g = this.g; if (this.cT > 0 && (this.cT -= dt) <= 0) { this.clip = 'idle'; } if (this.clip === 'idle') this.a.play('idle', { fade: .25 }); if (this.lookAt) this.face = dampAng(this.face, Math.atan2(this.lookAt.x - this.p.x, this.lookAt.z - this.p.z), 5, dt); this.a.root.position.copy(this.p); this.a.root.rotation.y = this.face; this.a.update(dt); }
+}
+
+// Beets, Pouch and Mei: an Npc with something to do while they wait.
+export class Elf extends Npc {
+  constructor(g, name) { const [x, z, f] = SPOTS[name]; super(g, name, x, z, f); this.name = name; this.y = 0; this.on = false; this.asleep = false; this.et = rand(1); this.a.root.visible = false; }
+  spot() { const [x, z, f] = SPOTS[this.name]; this.p.set(x, 0, z); this.y = this.name === 'mei' ? .35 : 0; this.face = f; this.lookAt = null; this.clip = 'idle'; this.cT = 0; this.asleep = false; }
+  bed(on) { if (!on) return this.spot(); this.asleep = true; this.clip = 'idle'; this.lookAt = null; this.p.set(BED.x, 0, BED.z); this.y = .74; this.face = BED.ry; }
+  act() { const [c, o] = this.name === 'beets' ? pick([['pep', { speed: 1.3, t: 4 }], ['cheer', { speed: 1.4, t: 3 }], ['hello', { speed: 1.4, t: 3 }], ['jump', { speed: 1, t: 1.7 }]]) : this.name === 'mei' ? pick([['sing', { t: 3.9 }], ['sing2', { t: 4.6 }], ['talk2', { t: 5 }], ['listen', { t: 4 }]]) : pick([['idle', { t: 3 }], ['dizzy', { t: 5, speed: .5 }]]); this.a.play(c, { speed: o.speed || 1, fade: .3, restart: true }); this.at = o.t; }
+  update(dt) {
+    this.a.root.visible = this.on && !this.g.inBattle; if (!this.on) return; if (this.cT > 0 && (this.cT -= dt) <= 0) this.clip = 'idle'; const free = this.clip === 'idle';
+    if (free && this.asleep) this.a.play('sleep', { fade: .3 }); else if (free) { if ((this.at = (this.at || 0) - dt) <= 0) this.act(); } else this.at = 0;
+    if (this.lookAt && !this.asleep) this.face = dampAng(this.face, Math.atan2(this.lookAt.x - this.p.x, this.lookAt.z - this.p.z), 5, dt);
+    if ((this.et -= dt) < 0 && this.a.root.visible && this.g.hudShown) { this.et = this.name === 'beets' ? 2.2 : 1.5; const h = this.p.clone().setY(this.y + (this.asleep ? .9 : this.a.height + .35)); h.x += rand(-.4, .4); if (this.name === 'pouch' && (this.asleep || !this.g.rested)) this.g.ui.emote(h, 'z', '#c9bcff', 1.1); else if (this.name === 'mei') this.g.ui.emote(h, pick(['♪', '♫']), pick(['#7fe3ff', '#ff8bd0', '#ffe45c'])); else if (this.name === 'beets') this.g.ui.emote(h, '!', '#ff6a5b'); }
+    this.a.root.position.set(this.p.x, this.y, this.p.z); this.a.root.rotation.y = this.face; this.a.update(dt);
+  }
 }
