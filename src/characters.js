@@ -41,7 +41,7 @@ const BONE = n => n.replace(/^mixamorig:?/, '');
 export const models = {};
 
 const MB = { becky: 9.1, julio: 5.4, rudy: 3.1, starry: 5.3, dragon: 2.6, xeno: 3.4 };
-const share = (from, to, list) => list.forEach(c => { if (!models[to].clips[c] && models[from].clips[c]) models[to].clips[c] = retarget(models[from], models[to], models[from].clips[c]); });
+export const share = (from, to, list) => list.forEach(c => { if (!models[to].clips[c] && models[from].clips[c]) models[to].clips[c] = retarget(models[from], models[to], models[from].clips[c]); });
 export async function loadCast(onProgress) {
   const l = makeLoader(), names = Object.keys(MB), prog = {}, total = MB, sum = Object.values(total).reduce((a, b) => a + b, 0);
   await Promise.all(names.map(async n => {
@@ -71,6 +71,12 @@ export async function loadElves() {
 export async function loadGuests(onProgress) {
   const l = makeLoader(), G = ['harry', 'prime', 'convoy', 'robo', 'boogie']; let k = 0; await Promise.all(G.map(async n => { models[n] = prepare(n, await l.loadAsync(ROOT + CAST[n].file)); onProgress?.(++k / G.length); }));
   for (const n of G) { share('julio', n, ['idle', 'talk', 'shrug']); share('becky', n, ['cheer', 'talk2']); share('beets', n, ['hello', 'pep', 'nod']); share('starry', n, ['dizzy']); await new Promise(r => setTimeout(r, 0)); }
+}
+
+// One model at a time, without the maps cel shading barely uses: kinder to a tablet's memory (quest/).
+export async function loadModel(n) {
+  if (models[n]) return models[n]; const m = prepare(n, await makeLoader().loadAsync(ROOT + CAST[n].file)); m.group.traverse(o => { const t = o.material; if (!o.isSkinnedMesh || o.userData.outline) return; if (t.normalMap) { t.normalMap.source.data?.close?.(); t.normalMap = null; } const i = t.map?.image; if (i && i.width > 1024) { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(i, 0, 0, 1024, 1024); const x = new THREE.CanvasTexture(c); x.flipY = t.map.flipY; x.colorSpace = t.map.colorSpace; x.wrapS = t.map.wrapS; x.wrapT = t.map.wrapT; t.map = x; i.close?.(); } });
+  return models[n] = m;
 }
 
 function prepare(name, gltf) {

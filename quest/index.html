@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Jingle Quest</title>
+<meta name="description" content="A one-finger Christmas point-and-click adventure for kids and grown-ups. Wake the elves, cheer up the kaiju, help the robots.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2f4fb8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔔</text></svg>">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="u"></div>
+<div id="exits"></div><div id="labels"></div><div id="here">👇</div>
+<div id="hud"><div id="cheers"></div><div id="mission"></div>
+  <div id="btns"><button id="hint" aria-label="Ask Rudy for a hint">🦌<span>Hint</span></button><button id="look" aria-label="Show everything you can tap">✨<span>Show</span></button><button id="voice" aria-label="Read aloud">🗣️<span>Read</span></button><button id="sound" aria-label="Sound">🔊</button></div>
+  <div id="bag"></div></div>
+<div id="wheel"></div><div id="got"></div>
+<div id="cards"></div>
+<div id="mini"><h2></h2><p></p><div><button data-k="undo">↩️ Undo</button><button data-k="reset">🔄 Restart</button><button data-k="help">🦌 Help me, Rudy!</button><button data-k="leave">🚪 Leave</button></div></div>
+<div id="toast"></div><div id="fade"></div><div id="wait"><b>🦌</b>Rudy is finding the way…</div>
+<div id="banner"><h1></h1><h2></h2></div>
+<div id="dialog"><div class="pt"><canvas id="pt-d" width="256" height="256"></canvas></div><div class="box"><b class="who"></b><p></p><i class="next">▼</i></div></div>
+<div id="results"><div class="in"></div></div>
+<div id="title">
+  <div id="logo"><div class="l1"></div><div class="l2"></div><div class="sub">BECKY AND THE MISSING CHEER</div></div>
+  <div class="menu"><button data-m="cont">CONTINUE</button><button data-m="new">NEW GAME</button></div>
+  <div id="foot"><div id="credit">Characters made with Meshy · Space Kit and Holiday Kit by Kenney · Carols: public domain</div></div>
+</div>
+<div id="load"><div class="l"><h1>JINGLE QUEST</h1><div class="bar"><u></u></div><p>Looking for Rudy…</p></div></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

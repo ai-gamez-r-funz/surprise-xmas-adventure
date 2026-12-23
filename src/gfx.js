@@ -69,7 +69,7 @@ export function initGfx() {
 }
 
 const RIM = `
-  { float rimD = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+  { float rimD = 1.0 - clamp(dot(normalize(normal), isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition)), 0.0, 1.0);
     float rimU = clamp((normalize(normal)).y * .6 + .55, 0.0, 1.0);
     outgoingLight += uRim * uRimAmt * smoothstep(.62, .78, rimD) * rimU * (diffuseColor.rgb * .6 + .4);
     outgoingLight = mix(outgoingLight, uFlashC, uFlash); }
@@ -111,7 +111,7 @@ export function outlineMat(width = 1, color = 0x1b1030) {
         #endif
         #include <project_vertex>
         vec3 onV = normalize((modelViewMatrix * onI).xyz + vec3(1e-6));
-        float od = clamp(-mvPosition.z, 1.0, 90.0);
+        float od = isOrthographic ? 15.0 : clamp(-mvPosition.z, 1.0, 90.0);
         mvPosition.xyz += onV * uW * (.0052 + .0021 * od);
         gl_Position = projectionMatrix * mvPosition;`);
   };
@@ -180,7 +180,7 @@ export class Geo {
         const b = r.b || [this.boneIdx, 0, 0]; this.si.push(b[0], b[1] || 0, 0, 0); this.sw.push(1 - (b[2] || 0), b[2] || 0, 0, 0);
       }
     });
-    const W = seg + 1; for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < seg; k++) { const a = base + i * W + k, b = a + 1, c = a + W, d = c + 1; this.idx.push(a, b, c, b, d, c); }
+    const W = seg + 1; for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < seg; k++) { const a = base + i * W + k, b = a + 1, c = a + W, d = c + 1; this.idx.push(a, c, b, b, c, d); }
     return this;
   }
   geometry(skin) {

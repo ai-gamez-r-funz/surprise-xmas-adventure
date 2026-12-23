@@ -70,3 +70,13 @@ Play it at `station/` on the same site. Move with WASD, sprint with Shift, searc
 - **Fonts**: Luckiest Guy (Apache 2.0) and Fredoka (SIL OFL 1.1), licences in `vendor/fonts/`.
 - **Music**: original synth arrangements of public-domain carols, generated in code.
 - Everything else: CC0.
+
+## Jingle Quest
+
+A third, gentler game in [`quest/`](quest/), made for tablets: a one-finger point-and-click adventure for kids and grown-ups. Becky finds Rudy in the woods, follows him to the Elf Village and brings Christmas cheer to the kaiju and the robots so the sleepy elves can wake up and save Christmas.
+
+- **Tap the ground** to walk, **tap anything interesting** for a wheel of things to do (look, talk, pick up, use, play).
+- **Tap something in your bag**, then tap what to use it on.
+- **Hint** asks Rudy what to do next, **Show** labels everything you can tap, **Read** reads the talking aloud.
+- Three small puzzles (push the presents, match the pairs, tilt the ice maze). Nothing can go wrong for good, and Rudy offers to help if one takes a while.
+- Progress is saved in the browser. Mouse works too.
