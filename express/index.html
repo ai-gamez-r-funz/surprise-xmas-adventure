@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Jingle Express</title>
+<meta name="description" content="All aboard! Line up the crackers, pop the humbugs and fill every present with Christmas cheer. A touch-friendly puzzle on a festive train.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2f4fb8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="labels"></div>
+<div id="hud"><div id="mission"></div>
+  <div id="top"><div id="pat"></div><div id="info"><div class="ln"><b id="left">0</b> humbugs left <span id="shk"></span></div><div id="fill"><u></u></div></div><div id="score"><b>0</b><span id="streak">x1</span></div><button id="pz" aria-label="Pause">❚❚</button></div>
+  <div id="dock"><div id="help"></div><div id="pad"><button data-a="rot" aria-label="Turn">↻</button><button data-a="drop" aria-label="Drop">⤓</button></div></div></div>
+<div id="cut"></div><div id="go"></div><div id="teach"></div>
+<div id="toast"></div><div id="unlock"></div><div id="fade"></div><div id="wait"><b>🚂</b>Shovelling a bit more coal…</div>
+<div id="banner"><h1></h1><h2></h2></div>
+<div id="dialog"><div class="pt"><canvas id="pt-d" width="256" height="256"></canvas></div><div class="box"><b class="who"></b><p></p><i class="next">▼</i></div></div>
+<div id="results"><div class="in"></div></div>
+<div id="pausebox"><div><h1>PAUSED</h1><p id="rule"></p><p>Slide to move · Tap to turn · Flick down to drop</p><button data-p="go">KEEP GOING</button><button data-p="voice"></button><button data-p="sound"></button><button data-p="quit">Leave the train</button></div></div>
+<div id="title">
+  <div id="logo"><div class="l1"></div><div class="l2"></div><div class="sub">POP THE HUMBUGS · FILL THE PRESENTS</div></div>
+  <a class="home" href="../">🏠 All games</a>
+  <div class="menu"><button data-m="cont">CONTINUE<small></small></button><button data-m="cosy">COSY<small></small></button><button data-m="jolly">JOLLY<small></small></button><button data-m="blizzard">BLIZZARD<small></small></button></div>
+  <div id="foot"><div id="credit">Characters made with Meshy · Holiday Kit by Kenney · Carols: public domain</div></div>
+</div>
+<div id="load"><div class="l"><h1>JINGLE EXPRESS</h1><div class="bar"><u></u></div><p>Warming up the engine…</p></div></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

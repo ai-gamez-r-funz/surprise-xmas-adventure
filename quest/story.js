@@ -4,7 +4,7 @@ export const CHEER = {
   music: { name: 'Musical Cheer', icon: '🎵', color: '#3fc8ff', elf: 'mei' }, team: { name: 'Teamwork Cheer', icon: '🤝', color: '#4fd87a', elf: 'beets' },
 };
 export const ELVES = ['pouch', 'harry', 'julio', 'mei', 'beets'];
-export const NAME = { becky: 'Becky', rudy: 'Rudy', julio: 'Julio', beets: 'Beets', pouch: 'Pouch', mei: 'Mei', harry: 'Harry', dragon: 'Ember', starry: 'Starry', xeno: 'The Queen', prime: 'Mecha Prime', convoy: 'Cyber Convoy', robo: 'RoboFriend', boogie: 'Boogie' };
+import { NAME } from '../src/cosy.js';
 export const START = [['becky', "Fresh snow. Twinkly trees. I'm actually humming a carol. Who even AM I these days?"], ['rudy', 'Hronk...'], ['becky', "Rudy? What are you doing out here all alone? Your nose isn't glowing!"]];
 const SLEEP = {
   pouch: ['Pouch is asleep. To be fair, that is normal. But they are shivering, which is not.', 'zzz... so chilly... need something WARM...', 'Mmm. Toasty. Is it morning? ...Do I have to?'],

@@ -7,13 +7,13 @@ import { Geo, rng, TAU, lerp } from './gfx.js';
 const KIT_ROOT = new URL('../Kenney%20Holiday%20Kit%20-%20GLB%20format/', import.meta.url).href;
 const KIT_FILES = 'bench cabin-corner-logs cabin-door-rotate cabin-overhang-door-rotate cabin-roof-snow cabin-roof-snow-chimney cabin-roof-snow-dormer cabin-roof-snow-point cabin-roof-top cabin-wall cabin-wall-roof cabin-wall-roof-center cabin-wall-wreath cabin-window-a cabin-window-b cabin-window-c cabin-window-large cabin-fence candy-cane-red candy-cane-green gingerbread-man gingerbread-woman lantern lantern-hanging lights-colored nutcracker present-a-cube present-a-rectangle present-a-round present-b-cube present-b-rectangle present-b-round rocks-large rocks-medium rocks-small sled sled-long snow-bunker snow-pile snowman-hat snowman sock-red-cane sock-green-cane snowflake-a snowflake-b train-locomotive train-tender train-wagon train-wagon-logs tree-decorated-snow tree-decorated tree-snow-a tree-snow-b tree-snow-c tree wreath-decorated'.split(' ');
 export const kit = {};
-export async function loadKit(onProgress) {
+export async function loadKit(onProgress, extra = []) {
   const l = new GLTFLoader(); let done = 0, px = null;
   const pixels = img => { if (px) return px; const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0); return px = { d: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height }; };
-  await Promise.all(KIT_FILES.map(async n => {
+  const files = [...KIT_FILES, ...extra]; await Promise.all(files.map(async n => {
     const { scene } = await l.loadAsync(KIT_ROOT + n + '.glb'); scene.updateMatrixWorld(true); const pos = [], nor = [], col = [], idx = [];
     scene.traverse(o => { if (!o.isMesh) return; const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, T = g.attributes.uv, im = o.material.map && pixels(o.material.map.image), base = pos.length / 3, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld), c = new THREE.Color(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); if (im) { const a = Math.min(im.w - 1, Math.floor((T.getX(i) % 1) * im.w)), b = Math.min(im.h - 1, Math.floor((T.getY(i) % 1) * im.h)), k = (b * im.w + a) * 4; c.setRGB(im.d[k] / 255, im.d[k + 1] / 255, im.d[k + 2] / 255, THREE.SRGBColorSpace); } else c.copy(o.material.color); col.push(c.r, c.g, c.b); } for (let i = 0; i < g.index.count; i++) idx.push(base + g.index.getX(i)); });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); kit[n] = { g, col }; onProgress?.(++done / KIT_FILES.length);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); kit[n] = { g, col }; onProgress?.(++done / files.length);
   }));
 }
 const _k = new THREE.Color(), _h = {}, _t = new THREE.Color();

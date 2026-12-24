@@ -2,47 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Jingle Kaiju 12</title>
-<meta name="description" content="Twelve days to grow a Christmas village, find your spirit and flatten some kaiju.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jingle Games</title>
+<meta name="description" content="Four Christmas games starring Becky, Rudy, the elves, some very large kaiju and some very polite robots. Choose one and play in your browser.">
+<meta name="theme-color" content="#1f3aa0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
-<link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/jsm/"}}</script>
+<script>if (location.search.length > 1) location.replace('kaiju/' + location.search + location.hash);</script>
+<style>
+@font-face{font-family:Lucky;src:url(vendor/fonts/luckiest-guy-latin-400-normal.woff2);font-display:swap}@font-face{font-family:Fredoka;font-weight:500;src:url(vendor/fonts/fredoka-latin-500-normal.woff2);font-display:swap}@font-face{font-family:Fredoka;font-weight:700;src:url(vendor/fonts/fredoka-latin-700-normal.woff2);font-display:swap}
+:root{--ink:#1b1030;--gold:#ffc928;--cream:#fff6df}*{box-sizing:border-box;margin:0}
+body{min-height:100vh;font-family:Fredoka,sans-serif;color:#fff;background:#1f3aa0 radial-gradient(circle at 50% -10%,#4a8cff,#1f3aa0 55%,#14226a) fixed;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));overflow-x:hidden}
+.snow{position:fixed;inset:-100px 0 0;pointer-events:none;background-image:radial-gradient(circle,#fff 2px,#0000 3px),radial-gradient(circle,#fffa 1.5px,#0000 2.5px),radial-gradient(circle,#fff8 3px,#0000 4px);background-size:140px 160px,90px 110px,230px 260px;animation:fall 14s linear infinite}@keyframes fall{to{background-position:30px 1600px,-20px 1100px,60px 2600px}}
+header{text-align:center;position:relative}h1{font:400 clamp(44px,9vw,96px)/1 Lucky;color:var(--gold);paint-order:stroke fill;-webkit-text-stroke:clamp(8px,1.6vw,16px) #2334b8;filter:drop-shadow(0 6px 0 var(--ink))}header p{font-weight:700;font-size:clamp(17px,2.3vw,24px);margin:10px 0 22px}
+main{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);max-width:1080px;margin:auto}@media(max-width:640px){main{grid-template-columns:1fr}}
+a.g{display:flex;flex-direction:column;color:var(--ink);background:var(--cream);text-decoration:none;border:6px solid var(--ink);border-radius:26px;overflow:hidden;box-shadow:0 8px 0 var(--ink);transition:transform .15s}a.g:hover,a.g:focus-visible{transform:translateY(-5px) rotate(-.6deg)}a.g:focus-visible{outline:5px solid var(--gold);outline-offset:3px}a.g:active{transform:translateY(6px)}
+.g img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:6px solid var(--ink);background:#3f7dff}.g div{padding:14px 18px 18px;display:grid;gap:8px;flex:1;align-content:start}
+h2{font:400 clamp(25px,3.4vw,36px)/1 Lucky;padding-top:.15em}.g p{font-size:17px;line-height:1.35}ul{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;margin-top:2px}li{font-weight:700;font-size:14px;background:#dfe8ff;border-radius:99px;padding:4px 11px}li.t{background:#c8f3cf}
+footer{position:relative;text-align:center;font-size:14px;margin-top:26px}footer a{color:#fff}@media(prefers-reduced-motion:reduce){.snow{animation:none}}
+</style>
 </head>
-<body data-device="key">
-<canvas id="c"></canvas>
-<div id="fade"></div>
-<div id="hud">
-  <div id="day"><b>DAY</b><i id="dayn">1</i><s>/12</s></div>
-  <div id="stats"><div class="st" id="st-size"><em>🏘️</em><b>0</b><span>VILLAGE</span></div><div class="st" id="st-spirit"><em>✨</em><b>0</b><span>SPIRIT</span></div></div>
-  <div id="mission"><h3></h3><div id="prog"></div><div id="timer"></div></div>
-  <div id="me"><div class="pt"><canvas id="pt-me" width="128" height="128"></canvas></div><div class="bar"><u></u></div><span id="mename">BECKY</span></div>
-  <div id="battle">
-    <div class="hp l"><div class="pt"><canvas id="pt-l" width="160" height="160"></canvas></div><div class="nm"></div><div class="bar"><s></s><u></u></div><div class="gems"><i></i><i></i><i></i></div></div>
-    <div class="hp r"><div class="pt"><canvas id="pt-r" width="160" height="160"></canvas></div><div class="nm"></div><div class="bar"><s></s><u></u></div></div>
-    <div id="combo"><b>0</b><span>HIT!</span></div>
-    <div id="superhint">SPIRIT DRIVE READY <kbd></kbd></div>
-  </div>
-  <div id="bark"><div class="pt"><canvas id="pt-b" width="128" height="128"></canvas></div><div><b></b><p></p></div></div>
-  <div id="prompt"></div>
-  <div id="arrow">➤</div>
-  <div id="fish"><div class="track"><div class="zone"></div><div class="fi">🐟</div></div><div class="fill"><u></u></div></div>
-  <div id="dance"></div>
-</div>
-<div id="labels"></div>
-<div id="banner"><h1></h1><h2></h2></div>
-<div id="dialog"><div class="pt"><canvas id="pt-d" width="256" height="256"></canvas></div><div class="box"><b class="who"></b><p></p><i class="next">▼</i></div></div>
-<div id="results"><div class="in"></div></div>
-<div id="title">
-  <div id="logo"><div class="l1"></div><div class="l2"></div><div class="tw"><b>1</b><b>2</b></div><div class="sub">TWELVE DAYS · ONE VILLAGE · BIG MONSTERS</div></div>
-  <div class="menu"><button data-m="start">NEW GAME</button><button data-m="cont">CONTINUE</button><button data-m="how">HOW TO PLAY</button></div>
-  <div id="foot"><div id="press">PRESS ANY BUTTON</div>
-  <div id="credit">Characters made with Meshy · Holiday Kit by Kenney · Carols: public domain</div></div>
-</div>
-<div id="pause"><div class="in"><h1>PAUSED</h1><table><tr><td>Move</td><td>WASD / arrows</td><td>Left stick</td></tr><tr><td>Camera</td><td>Drag mouse, wheel to zoom</td><td>Right stick</td></tr><tr><td>Jump (×2)</td><td>Space</td><td>A</td></tr><tr><td>Attack / Heavy</td><td>J / K, or left / right click</td><td>X / Y</td></tr><tr><td>Talk, use, grab, ride Rudy</td><td>E</td><td>B</td></tr><tr><td>Dash</td><td>Shift</td><td>RB</td></tr><tr><td>Spirit Drive (3 gems)</td><td>L or Q</td><td>LB</td></tr></table><label>Volume <input type="range" id="vol" min="0" max="1" step=".05"></label><button id="resume">RESUME</button></div></div>
-<div id="touch"><button data-act="jump">⤴</button><button data-act="attack">👊</button><button data-act="heavy">💥</button><button data-act="use">★</button><button data-act="dash">»</button><button data-act="super">✦</button><button data-act="pause">Ⅱ</button></div>
-<div id="stick"><div id="nub"></div></div>
-<div id="load"><div class="l"><h1>JINGLE KAIJU</h1><div class="bar"><u></u></div><p>Waking the elves…</p></div></div>
-<script type="module" src="src/main.js"></script>
+<body>
+<div class="snow"></div>
+<header><h1>JINGLE GAMES</h1><p>Choose your Christmas adventure!</p></header>
+<main>
+  <a class="g" href="kaiju/"><img src="menu/kaiju.jpg" alt="Becky, Julio and Rudy in the village with two giant kaiju behind them"><div><h2>Jingle Kaiju 12</h2><p>Build a Christmas village by day. Defend it from giant monsters by night.</p><ul><li>💥 Action adventure</li><li>🎮 Gamepad or keyboard best</li></ul></div></a>
+  <a class="g" href="quest/"><img src="menu/quest.jpg" alt="Becky and Rudy exploring the elf village"><div><h2>Jingle Quest</h2><p>Wake the sleepy elves and light the Cheer Tree in a point-and-click story.</p><ul><li>🔎 Story and puzzles</li><li class="t">👆 Great on tablets</li></ul></div></a>
+  <a class="g" href="express/"><img src="menu/express.jpg" alt="The Jingle Express train full of kaiju and robots"><div><h2>Jingle Express</h2><p>Pop the humbugs, fill the presents and pick up friends on a festive train ride.</p><ul><li>🚂 Colour-matching puzzle</li><li class="t">👆 Great on tablets</li></ul></div></a>
+  <a class="g" href="station/"><img src="menu/station.jpg" alt="The Queen and her guests at Christmas dinner on a space station"><div><h2>Silent Bite</h2><p>Someone has pinched the pudding on the Queen's space station. Find out who!</p><ul><li>🕵️ Spooky-silly mystery</li><li>🎮 Gamepad or keyboard best</li></ul></div></a>
+</main>
+<footer>Characters made with Meshy · Kits by Kenney · Carols: public domain</footer>
 </body>
 </html>

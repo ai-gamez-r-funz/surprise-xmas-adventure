@@ -1,27 +1,18 @@
 // Jingle Quest: a one-finger point-and-click Christmas adventure, reusing the Jingle Kaiju engine and cast.
 import * as THREE from 'three';
 import { initGfx, V3, clamp, rand, pick, TAU, Geo, meshOf, damp, dampAng, glow, lerp } from '../src/gfx.js';
-import { loadModel, share, Actor, models } from '../src/characters.js';
+import { loadModel, Actor, models } from '../src/characters.js';
 import { loadKit, PAL } from '../src/props.js';
 import { FX } from '../src/fx.js';
 import { Audio } from '../src/audio.js';
-import { UI } from '../src/ui.js';
+import { CosyUI, portrait, studio, lend } from '../src/cosy.js';
 import { loadSpace } from '../station/rooms.js';
 import { SCENES, ITEMS, itemMesh } from './scenes.js';
 import { sokoban, marble, cards } from './puzzles.js';
 import * as T from './story.js';
 
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), SAVE = 'jinglequest', SMALL = 1.25, wait = ms => new Promise(r => setTimeout(r, ms));
-const ORDER = ['becky', 'rudy', 'julio', 'pouch', 'harry', 'beets', 'mei', 'boogie', 'robo', 'prime', 'dragon', 'convoy', 'xeno', 'starry'], BIG = ['dragon', 'xeno', 'starry'], BOTS = ['prime', 'convoy', 'robo', 'boogie'];
-const MOVES = [...['pouch', 'harry', 'beets', 'mei', ...BOTS].map(n => ['julio', n, ['idle', 'talk', 'shrug']]), ...['julio', 'pouch', 'harry', 'beets', 'mei', ...BOTS, ...BIG].map(n => ['becky', n, ['cheer', 'wave']]), ...['julio', 'harry', 'beets', 'mei'].map(n => ['pouch', n, ['sleep', 'flop']]), ...['harry', 'boogie', 'robo', 'becky'].map(n => ['beets', n, ['pep', 'hello']])];
-
-class QuestUI extends UI {
-  // dialogue can be read aloud, for anybody who is still learning to read (or is just very cosy)
-  async say(who, text, o = {}) { this.speak(who, text); await super.say(who, text, { ...o, name: T.NAME[who] }); if (this.g.voice) speechSynthesis.cancel(); }
-  speak(who, text) { if (!this.g.voice || !window.speechSynthesis) return; speechSynthesis.cancel(); const caps = text === text.toUpperCase(), u = new SpeechSynthesisUtterance((caps ? text.toLowerCase() : text.replace(/[A-Z]{2,}/g, m => m.toLowerCase())).replace(/\*/g, '')); u.lang = 'en-GB'; u.rate = { pouch: .8, beets: 1.2, boogie: 1.15 }[who] || 1; u.pitch = { xeno: .3, prime: .4, convoy: .5, rudy: .6, dragon: .6, starry: .7, becky: 1.1, beets: 1.7, robo: 1.6, boogie: 1.7, mei: 1.5, harry: 1.5, julio: 1.4 }[who] || 1; speechSynthesis.speak(u); }
-  toast(t) { const e = $('#toast'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(this.tT); this.tT = setTimeout(() => e.classList.remove('on'), 2200 + t.length * 45); }
-  emote(p, t, c, s = 1) { const el = document.createElement('div'); el.className = 'pop'; el.textContent = t; el.style.color = c; $('#labels').append(el); const q0 = p.clone(), r = rand(9); this.g.fx.time(1.6, k => { const q = this.project(q0); el.style.transform = `translate(${q.x + Math.sin(r + k * 5) * 10}px,${q.y - k * 46}px) translate(-50%,-50%) scale(${s * Math.min(1, k * 6)})`; el.style.opacity = 1 - Math.max(0, k - .6) / .4; }, () => el.remove()); }
-}
+const ORDER = ['becky', 'rudy', 'julio', 'pouch', 'harry', 'beets', 'mei', 'boogie', 'robo', 'prime', 'dragon', 'convoy', 'xeno', 'starry'];
 
 class Person {
   constructor(g, name) { this.g = g; this.name = name; this.a = new Actor(name); this.a.root.visible = false; g.scene.add(this.a.root); this.p = new V3(); this.face = 0; this.scale = 1; this.clip = 'idle'; this.ct = 0; this.path = []; this.lift = this.a.m.cfg.lift; this.tint = new THREE.Color(1, 1, 1); this.goal = new THREE.Color(1, 1, 1); }
@@ -40,12 +31,12 @@ class Game {
   async boot() {
     const cv = $('#c'), R = this.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; this.pr = Math.min(devicePixelRatio, 2); initGfx(); const sc = this.scene = new THREE.Scene(); sc.background = new THREE.Color(0xa8c4ff); this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -80, 120);
     const bar = $('#load .bar u'), pr = [0, 0, 0, 0], up = () => { bar.style.width = (pr[0] * .3 + pr[1] * .2 + pr[2] * .35 + pr[3] * .15) * 100 + '%'; }; document.fonts?.load('20px Lucky'); await Promise.all([loadKit(v => { pr[0] = v; up(); }), loadSpace(v => { pr[1] = v; up(); }), loadModel('becky').then(() => { pr[2] = 1; up(); }), loadModel('rudy').then(() => { pr[3] = 1; up(); })]);
-    this.fx = new FX(sc); this.fx.snow.visible = false; this.audio = new Audio(); this.ui = new QuestUI(this); this.ui.portraits = {}; this.logo(); this.lights(); this.flakes(); for (const n of ['becky', 'rudy']) this.meet(n); this.thumbs(); this.load(); this.voice = !!this.opt.voice; this.bind(); this.resize(); addEventListener('resize', () => this.resize());
+    this.fx = new FX(sc); this.fx.snow.visible = false; this.audio = new Audio(); this.ui = new CosyUI(this); this.ui.portraits = {}; this.logo(); this.lights(); this.flakes(); for (const n of ['becky', 'rudy']) this.meet(n); this.thumbs(); this.load(); this.voice = !!this.opt.voice; this.bind(); this.resize(); addEventListener('resize', () => this.resize());
     $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 600); let last = performance.now(); const loop = t => { if (!this.manual) { const dt = clamp((t - last) / 1000, 0, .05); this.step(dt); this.render(); this.adapt(t); } last = t; requestAnimationFrame(loop); }; requestAnimationFrame(loop); window.ready = true; this.stream(); while (true) await this.play();
   }
   // the rest of the cast arrives in the background, one at a time, while you play
   async stream() { for (const n of ORDER.slice(2)) { for (let k = 0; ; k++) { try { await loadModel(n); break; } catch (e) { if (k > 4) { console.error(e); this.ui.toast('The snow is slowing us down. Check the internet connection!'); } await wait(1500 * (k + 1)); } } await this.lend(); this.meet(n); await wait(30); } window.allReady = true; }
-  async lend() { for (const m of MOVES) if (!m.done && models[m[0]] && models[m[1]]) { m.done = 1; for (const c of m[2]) { share(m[0], m[1], [c]); await wait(8); } } }
+  lend() { return lend(); }
   meet(n) { const p = this.who[n] = new Person(this, n); this.portrait(n); for (const [id, s] of Object.entries(SCENES)) if (s.cast[n]) { const c = s.cast[n]; p.p.set(c[0], 0, c[1]); p.face = c[2]; p.scale = c[3] || SMALL; p.scene = id; } if (n === 'becky' || n === 'rudy') p.scale = SMALL; if (n === 'xeno') { const g = new Geo(); g.cyl(.02, .62, 1.5, 0, .8, 0, PAL.red, { seg: 14 }); g.tor(.6, .19, 0, .05, 0, 0xffffff, { rot: [Math.PI / 2, 0, 0], seg: 16 }); g.sph(.28, .05, 1.6, 0, 0xffffff, { seg: 9, hs: 7 }); p.hat = meshOf(g); p.a.root.add(p.hat); } this.settle(n); }
   // everybody's look follows from what has happened so far, so saved games come back exactly right
   settle(n) { const p = this.who[n], f = this.f; if (!p) return; const sad = { rudy: !f.rudy, dragon: !f.ember, starry: !f.starry, xeno: !f.queen, prime: !f.soko, convoy: !f.soko, robo: !f.cards, boogie: !f.boogie }[n] ?? (T.ELVES.includes(n) && !f['e_' + n]); p.sad = sad; p.goal.set(sad ? 0xc2cbe6 : 0xffffff); p.tint.copy(p.goal); if (T.ELVES.includes(n)) { if (sad) p.do('sleep'); else if (p.clip === 'sleep') p.clip = 'idle'; } }
@@ -56,8 +47,8 @@ class Game {
   lights() { const s = this.sun = new THREE.DirectionalLight(0xffe9c8, 2.3); s.position.set(-11, 20, 12); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -.0008; s.shadow.normalBias = .04; Object.assign(s.shadow.camera, { left: -19, right: 19, top: 17, bottom: -17, near: 1, far: 60 }); this.hemi = new THREE.HemisphereLight(0xffffff, 0x9db4ff, 1.6); this.scene.add(s, this.hemi); }
   flakes() { const n = 170, a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i += 3) { a[i] = rand(-17, 17); a[i + 1] = rand(0, 16); a[i + 2] = rand(-10, 9); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); this.snow = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 5, sizeAttenuation: false, transparent: true, opacity: .9 })); this.snow.frustumCulled = false; this.scene.add(this.snow); }
   shoot(w, h, cam, sc) { const R = this.renderer; R.setPixelRatio(1); R.setSize(w, h, false); R.setClearColor(0, 0); R.render(sc, cam); const k = document.createElement('canvas'); k.width = w; k.height = h; k.getContext('2d').drawImage(R.domElement, 0, 0); this.resize(); this.render(); return k; }
-  studio() { const sc = new THREE.Scene(), l = new THREE.DirectionalLight(0xfff3e0, 2.6); l.position.set(2, 3, 4); sc.add(l, new THREE.HemisphereLight(0xffffff, 0xa890d0, 1.9)); return sc; }
-  portrait(n) { const b = { becky: [.885, .27, .28], julio: [.86, .4, .3], rudy: [.66, .72, .5], xeno: [.88, .42, .8], dragon: [.84, .42, .7], starry: [.8, .5, .4], beets: [.8, .42, .25], pouch: [.8, .42, .25], mei: [.84, .42, .25], harry: [.82, .42, .25], prime: [.86, .42, .3], convoy: [.86, .42, .3], robo: [.8, .5, .25], boogie: [.85, .45, .25] }[n], m = models[n], par = m.group.parent, sc = this.studio(), cam = new THREE.PerspectiveCamera(24, 1, .01, 100), H = m.cfg.height, mix = new THREE.AnimationMixer(m.group); mix.clipAction(m.clips.idle).play(); mix.setTime(.05); sc.add(m.group); m.group.updateMatrixWorld(true); const hd = (m.bones.Head || m.bones.head || m.bones.Neck).getWorldPosition(new V3()), d = b[1] * H / Math.tan(12 * Math.PI / 180) * .62; cam.position.set(hd.x + Math.sin(b[2]) * d, H * b[0] + d * .05, hd.z + Math.cos(b[2]) * d); cam.lookAt(hd.x, H * b[0], hd.z); this.ui.portraits[n] = this.shoot(256, 256, cam, sc); mix.stopAllAction(); mix.uncacheRoot(m.group); par.add(m.group); }
+  studio() { return studio(); }
+  portrait(n) { this.ui.portraits[n] = portrait(n, this.studio(), (...a) => this.shoot(...a)); }
   thumbs() { this.icon = {}; for (const k in ITEMS) { const sc = this.studio(), m = itemMesh(k), b = new THREE.Box3().setFromObject(m), c = b.getCenter(new V3()), r = b.getSize(new V3()).length() * .5, cam = new THREE.PerspectiveCamera(26, 1, .01, 50); sc.add(m); cam.position.set(c.x + r * 1.5, c.y + r * 1.6, c.z + r * 3.4); cam.lookAt(c); this.icon[k] = this.shoot(160, 160, cam, sc).toDataURL(); } }
 
   // ---- time

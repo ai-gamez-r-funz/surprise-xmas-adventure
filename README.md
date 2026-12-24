@@ -1,4 +1,15 @@
-# Jingle Kaiju 12 🎄🦖
+# Jingle Games 🎄
+
+Four Christmas browser games that share one cast and one engine. The front page (`index.html`) lets you choose.
+
+| Game | Folder | What it is | Best with |
+|---|---|---|---|
+| Jingle Kaiju 12 | [`kaiju/`](kaiju/) (code in `src/`) | Village building and monster brawling | Gamepad or keyboard |
+| Jingle Quest | [`quest/`](quest/) | Point-and-click story | Touch |
+| Jingle Express | [`express/`](express/) | Falling-cracker puzzle on a train | Touch |
+| Silent Bite | [`station/`](station/) | Spooky-silly whodunnit | Gamepad or keyboard |
+
+# Jingle Kaiju 12 🦖
 
 A third-person Christmas village adventure and kaiju brawler for the browser, built with Three.js in the spirit of late Dreamcast arcade games.
 
@@ -49,7 +60,7 @@ To publish it, set **Settings → Pages → Source** to **GitHub Actions**. Ever
 | `src/audio.js` | Synthesised music and sound effects |
 | `src/ui.js`, `style.css` | HUD, dialogue and menus |
 
-Developer URLs: `?day=7` starts on a given day, `?day=9&ruins=7,28` starts with repairs to do, `?battle=dragon` or `?battle=xeno&level=4` starts in a fight, and `tools/inspect.html?m=becky` shows every animation clip.
+Developer URLs (add to `kaiju/`): `?day=7` starts on a given day, `?day=9&ruins=7,28` starts with repairs to do, `?battle=dragon` or `?battle=xeno&level=4` starts in a fight, and `tools/inspect.html?m=becky` shows every animation clip.
 
 ## Bonus: Silent Bite (proof of concept)
 
@@ -60,6 +71,16 @@ Developer URLs: `?day=7` starts on a given day, `?day=9&ruins=7,28` starts with 
 - In both, run to a robot when the Queen is chasing you and it will stall her with small talk, once each.
 
 Play it at `station/` on the same site. Move with WASD, sprint with Shift, search/talk/hide with E, pull a cracker with J, open the case file with Q. Gamepad and touch use the same scheme as the main game.
+
+## Jingle Express
+
+[`express/`](express/) is a colour-matching puzzle for touch screens. Humbugs have eaten the cheer out of the presents, so Becky rides the Christmas train from stop to stop and fills them up again. Drop two-coloured crackers, line up matching colours to pop the humbugs, and whoever gets the present climbs aboard.
+
+- **Slide** to move, **tap** to turn, **flick down** to drop. Buttons, arrow keys and space work too.
+- Every stop adds a colour (each has its own symbol as well) and a passenger with a helping power: Ember toasts the bottom rows, Starry pops humbugs, Boogie clears a colour, the mechs plough the tallest columns and the Queen tidies up everything loose.
+- Chains, back-to-back pops and golden bells multiply the score. Tap flying presents between stops for extra points.
+- **Cosy** and **Jolly** match three. **Blizzard** matches four, much faster, and rotates the colours. A full box gets shaken down, or swapped for a fresh one with some extra help.
+- The rules live in `express/board.js` with no graphics attached, so difficulty can be tuned by simulation.
 
 ## Credits
 
